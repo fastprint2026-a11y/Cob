@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ZAIN.NET Crypto Futures – LONG/SHORT (IDR + Dummy Entry)</title>
+<script src="https://unpkg.com/lightweight-charts@4.1.0/dist/lightweight-charts.standalone.production.js"></script>
+<style>
+:root{--bg:#071024;--card:#0f1724;--muted:#9fb0c8;--text:#e6f2ff;--accent:#22c55e;--danger:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Roboto,Helvetica,Arial}
+.wrap{max-width:1200px;margin:14px auto;padding:12px}
+header{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:18px;margin:0}
+.controls{display:grid;grid-template-columns:repeat(12,1fr);gap:8px;width:100%}
+.c{grid-column:auto/span 3}
+@media(max-width:900px){.c{grid-column:auto/span 6}}
+@media(max-width:600px){.c{grid-column:auto/span 12}}
+input,select,button{width:100%;padding:8px;border-radius:8px;border:1px solid #21324a;background:#071822;color:var(--text)}
+button{cursor:pointer}
+button.primary{background:linear-gradient(180deg,#0b6b4f,#0a5a42);border:none;color:#e9fff1}
+.grid{display:grid;grid-template-columns:1fr 420px;gap:12px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border-radius:12px;padding:12px;border:1px solid #122033}
+#chart{height:360px}
+.list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+@media(max-width:980px){.list{grid-template-columns:1fr}}
+.coin{padding:10px;border-radius:10px;border:1px solid #17283a;background:linear-gradient(180deg,#071422,#081826);display:flex;flex-direction:column;gap:8px}
+.coin:hover{outline:1px solid #1f324a;cursor:pointer}
+.pill{display:inline-block;padding:4px 8px;border-radius:999px;font-size:12px}
+.pill.long{background:#063;color:#bfffe0}
+.pill.short{background:#600;color:#ffdede}
+.pill.neutral{background:#30343a;color:#cbd5e1}
+.pill.queue{background:#263142;color:#b8d0ff;border:1px dashed #3b4f75}
+.muted{color:var(--muted);font-size:13px}
+.small{font-size:12px;color:#9fb0c8}
+.kpi{display:flex;gap:8px;flex-wrap:wrap}
+.kpi .box{background:#071826;padding:8px;border-radius:8px;border:1px solid #123045}
+.history{max-height:240px;overflow:auto;font-size:13px;white-space:pre-wrap}
+.footer{margin-top:12px;color:var(--muted);font-size:13px;text-align:center}
+button.small{padding:6px 8px;font-size:13px}
+.warn{color:#ffcf66}
+.signal-desc{font-size:12px;color:#a0c0ff;margin-top:2px}
+.link{font-size:12px;text-decoration:underline;color:#a7c3ff;cursor:pointer;align-self:flex-start}
+.link:hover{opacity:.85}
+.toggle-box{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.toggle-box label{display:flex;align-items:center;gap:4px}
+.badge{display:inline-block;padding:2px 6px;border-radius:6px;background:#0a1a2e;border:1px solid #123045;font-size:11px;color:#9fb0c8}
+.analysis{margin-top:8px;padding:8px;border:1px solid #123045;border-radius:8px;background:#0b1424}
+.hr{height:1px;background:#0d1c32;margin:8px 0}
+.entry-box{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.entry-box button{flex:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>ZAIN.NET Crypto Futures – WA (085231176597)</h1>
+<div class="small muted">Futures USDT-M • IDR Dummy Entry • EMA/RSI/MACD/BB • Fibonacci • Chart Pattern • Multi-Timeframe • History • MM • S/R • Queue</div>
+</header>
+
+<section class="card controls" style="margin-bottom:12px">
+  <div class="c"><label>Timeframes
+    <select id="tf" multiple>
+      <option value="1h" selected>1h</option>
+      <option value="4h" selected>4h</option>
+      <option value="1d" selected>1d</option>
+    </select></label></div>
+  <div class="c"><label>Jumlah candle
+    <input id="limit" type="number" min="50" max="1000" value="300"></label></div>
+  <div class="c"><label>Top N USDT
+    <input id="topN" type="number" min="5" max="100" value="20"></label></div>
+  <div class="c"><label>Modal (IDR)
+    <input id="capital" type="number" value="10000000"></label></div>
+  <div class="c"><label>Risk (%)
+    <input id="risk" type="number" step="0.1" value="1.0"></label></div>
+  <div class="c"><label>Filter
+    <select id="filter">
+      <option value="all">Semua</option>
+      <option value="long">LONG</option>
+      <option value="short">SHORT</option>
+      <option value="queue">ANTRIAN</option>
+    </select></label></div>
+  <div class="c"><label>Sort
+    <select id="sort">
+      <option value="volume">Volume</option>
+      <option value="change">%Change</option>
+      <option value="score">Score</option>
+      <option value="symbol">Symbol</option>
+    </select></label></div>
+  <div class="c"><label>Search
+    <input id="search" placeholder="BTC, ETH..." /></label></div>
+  <div class="c" style="grid-column:span 12">
+    <div class="toggle-box">
+      <span class="badge">Tampilkan di Chart:</span>
+      <label><input type="checkbox" id="useEMA" checked>EMA</label>
+      <label><input type="checkbox" id="useRSI" checked>RSI</label>
+      <label><input type="checkbox" id="useMACD" checked>MACD</label>
+      <label><input type="checkbox" id="useBB" checked>BB</label>
+      <label><input type="checkbox" id="useFIB" checked>Fibonacci</label>
+      <label><input type="checkbox" id="useSR" checked>S/R</label>
+      <label><input type="checkbox" id="usePattern" checked>Chart Pattern</label>
+    </div>
+  </div>
+  <div class="c" style="grid-column:span 12">
+    <div class="entry-box">
+      <button class="primary" id="startBtn">Start Scan</button>
+      <button id="stopBtn">Stop</button>
+      <button id="buySelectedBtn">Entry Dummy</button>
+    </div>
+  </div>
+</section>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="kpi" id="kpis"></div>
+        <div><span class="small muted">Status: </span><span id="status" class="small">Idle</span></div>
+      </div>
+      <div id="list" class="list" style="margin-top:12px"></div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h3>History</h3>
+      <div id="history" class="history muted"></div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h3>Chart</h3>
+      <div id="chart"></div>
+      <div id="chartInfo" class="small muted" style="margin-top:8px"></div>
+      <div id="analysis" class="analysis small"></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h3>Logs</h3>
+      <div id="log" class="small muted" style="max-height:160px;overflow:auto"></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">DYOR. Analisa otomatis & upgraded, bisa salah. Hanya referensi.</div>
+</div>
+
+<script>
+// UTILS
+const DOM=s=>document.querySelector(s);
+const fmt=(n,d=0)=>Number(n).toLocaleString(undefined,{maximumFractionDigits:d});
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function log(msg){const l=DOM('#log');l.innerText+=msg+'\\n';l.scrollTop=l.scrollHeight;}
+const alarmSound=new Audio("https://actions.google.com/sounds/v1/alarms/beep_short.ogg");
+
+// GLOBAL STATE
+let abort=false;
+let lastResults=[], selectedEntries=new Set(), modal=+DOM('#capital').value;
+const storeBySymbol=new Map();
+
+// EVENTS
+DOM('#startBtn').onclick=()=>{abort=false;startScan();};
+DOM('#stopBtn').onclick=()=>{abort=true;DOM('#status').innerText='Stopped';};
+DOM('#filter').onchange=()=>renderResults(lastResults);
+DOM('#search').oninput=()=>renderResults(lastResults);
+DOM('#sort').onchange=()=>renderResults(lastResults);
+DOM('#buySelectedBtn').onclick=()=>buySelected();
+
+// SCAN (dummy simplified)
+async function startScan(){
+  DOM('#status').innerText='Scanning...'; log('Scan start');
+  const topN=+DOM('#topN').value;
+  // Dummy scan: ambil topN coin (BTC, ETH, BNB, ADA, XRP..)
+  const coins=['BTCUSDT','ETHUSDT','BNBUSDT','ADAUSDT','XRPUSDT','SOLUSDT','DOGEUSDT','LTCUSDT','MATICUSDT','DOTUSDT'].slice(0,topN);
+  lastResults=[];
+  for(const c of coins){
+    if(abort) break;
+    const score=Math.floor(Math.random()*7)-3; // dummy
+    const status=score>0?'long':score<0?'short':'queue';
+    const sl=Math.floor(Math.random()*5000)+1000;
+    const tp=Math.floor(Math.random()*5000)+1000;
+    const posSize=Math.floor(modal*0.25); // 25% modal per entry
+    const item={symbol:c,score,status,sl,tp,posSize,statusDisplay:status,selected:false};
+    lastResults.push(item);
+    storeBySymbol.set(c,item);
+    log(`${c} scan done, status ${status}`);
+    await sleep(50);
+  }
+  renderResults(lastResults);
+  DOM('#status').innerText='Scan Complete';
+}
+
+function renderResults(results){
+  const filter=DOM('#filter').value;
+  const search=(DOM('#search').value||'').trim().toUpperCase();
+  const sort=DOM('#sort').value;
+  let arr=[...results];
+  if(filter!=='all') arr=arr.filter(x=>x.status===filter);
+  if(search) arr=arr.filter(x=>x.symbol.includes(search));
+  const listDiv=DOM('#list'); listDiv.innerHTML='';
+  for(const r of arr){
+    const div=document.createElement('div'); div.className='coin';
+    div.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>${r.symbol}</strong>
+        <span class="pill ${r.statusDisplay}">${r.statusDisplay.toUpperCase()}</span>
+      </div>
+      <div class="small">Score: ${r.score}</div>
+      <div class="small">SL: ${r.sl} • TP: ${r.tp} • Pos: ${fmt(r.posSize)}</div>
+      <label><input type="checkbox" class="selectEntry" ${r.selected?'checked':''}/> Entry</label>
+    `;
+    div.querySelector('.selectEntry').onchange=e=>{
+      r.selected=e.target.checked;
+      if(e.target.checked) selectedEntries.add(r.symbol);
+      else selectedEntries.delete(r.symbol);
+    };
+    listDiv.appendChild(div);
+  }
+}
+
+function buySelected(){
+  if(selectedEntries.size===0){alert('Pilih coin untuk entry!'); return;}
+  for(const sym of selectedEntries){
+    const r=storeBySymbol.get(sym);
+    if(!r) continue;
+    r.entryTime=Date.now();
+    r.selected=false;
+    simulateTP_SL(r);
+  }
+  selectedEntries.clear();
+  renderResults(lastResults);
+}
+
+// SIMULATE TP/SL (dummy random)
+function simulateTP_SL(r){
+  const interval=setInterval(()=>{
+    const outcome=Math.random();
+    if(outcome<0.15){ // TP1
+      modal+=r.posSize*0.1;
+      alert(`${r.symbol} TP1 tercapai, modal sekarang ${fmt(modal)} IDR`);
+    }else if(outcome<0.25){ // TP2
+      modal+=r.posSize*0.2;
+      alert(`${r.symbol} TP2 tercapai, modal sekarang ${fmt(modal)} IDR`);
+    }else if(outcome<0.35){ // TP3
+      modal+=r.posSize*0.3;
+      alert(`${r.symbol} TP3 tercapai, modal sekarang ${fmt(modal)} IDR`);
+      clearInterval(interval);
+    }else if(outcome<0.4){ // SL
+      modal-=r.posSize*0.25;
+      alert(`${r.symbol} Stoploss, modal sekarang ${fmt(modal)} IDR`);
+      clearInterval(interval);
+    }
+  },1000);
+}
+
+// INIT
+renderResults(lastResults);
+</script>
+</body>
+</html>
